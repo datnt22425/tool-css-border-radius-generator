@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Border Radius Generator</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #172033;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #2563eb;
+}
+
+header p {
+    color: #64748b;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+h2 {
+    font-size: 19px;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 15px 0 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+input[type="range"] {
+    padding: 0;
+}
+
+input[type="color"] {
+    height: 42px;
+    cursor: pointer;
+}
+
+.value {
+    float: right;
+    color: #2563eb;
+}
+
+.preview {
+    height: 280px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shape {
+    width: 200px;
+    height: 200px;
+    background: #2563eb;
+    border-radius: 20px;
+    transition: border-radius 0.15s;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #64748b;
+}
+
+button:hover {
+    opacity: 0.88;
+}
+
+.code {
+    background: #0f172a;
+    color: #86efac;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+    line-height: 1.7;
+}
+
+.note {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+@media(max-width: 700px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        margin: 10px auto;
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>CSS Border Radius Generator</h1>
+    <p>Tạo góc bo tròn CSS và xem kết quả trực tiếp.</p>
+</header>
+
+<div class="layout">
+
+<section class="panel">
+    <h2>Thiết lập góc bo tròn</h2>
+
+    <label for="preset">Chọn kiểu mẫu</label>
+    <select id="preset">
+        <option value="custom">Tùy chỉnh</option>
+        <option value="10px">Bo góc nhẹ</option>
+        <option value="25px">Bo góc vừa</option>
+        <option value="50px">Bo góc lớn</option>
+        <option value="50%">Hình tròn / elip</option>
+        <option value="0">Góc vuông</option>
+        <option value="20px 50px">Bo góc kết hợp</option>
+    </select>
+
+    <label>
+        Góc trên trái
+        <span class="value" id="v1">20px</span>
+    </label>
+    <input type="range" id="tl" min="0" max="150" value="20">
+
+    <label>
+        Góc trên phải
+        <span class="value" id="v2">20px</span>
+    </label>
+    <input type="range" id="tr" min="0" max="150" value="20">
+
+    <label>
+        Góc dưới phải
+        <span class="value" id="v3">20px</span>
+    </label>
+    <input type="range" id="br" min="0" max="150" value="20">
+
+    <label>
+        Góc dưới trái
+        <span class="value" id="v4">20px</span>
+    </label>
+    <input type="range" id="bl" min="0" max="150" value="20">
+
+    <label for="color">Màu hình</label>
+    <input type="color" id="color" value="#2563eb">
+
+    <label for="width">Chiều rộng hình</label>
+    <input type="range" id="width" min="80" max="250" value="200">
+
+    <label for="height">Chiều cao hình</label>
+    <input type="range" id="height" min="80" max="250" value="200">
+
+    <div class="buttons">
+        <button class="secondary" id="reset">Đặt lại</button>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Xem trước kết quả</h2>
+
+    <div class="preview">
+        <div class="shape" id="shape"></div>
+    </div>
+
+    <h2 style="margin-top:25px">CSS được tạo</h2>
+    <div class="code" id="output"></div>
+
+    <div class="buttons">
+        <button id="copy">Sao chép CSS</button>
+        <button class="secondary" id="download">Tải file CSS</button>
+    </div>
+
+    <p class="note" id="message"></p>
+</section>
+
+</div>
+</div>
+
+<script>
+const ids = ["tl", "tr", "br", "bl", "color", "width", "height"];
+
+const elements = {};
+
+ids.forEach(id => {
+    elements[id] = document.getElementById(id);
+});
+
+const shape = document.getElementById("shape");
+const output = document.getElementById("output");
+const message = document.getElementById("message");
+const preset = document.getElementById("preset");
+
+function update() {
+    const tl = elements.tl.value;
+    const tr = elements.tr.value;
+    const br = elements.br.value;
+    const bl = elements.bl.value;
+
+    const radius = `${tl}px ${tr}px ${br}px ${bl}px`;
+
+    shape.style.borderRadius = radius;
+    shape.style.background = elements.color.value;
+    shape.style.width = elements.width.value + "px";
+    shape.style.height = elements.height.value + "px";
+
+    document.getElementById("v1").textContent = tl + "px";
+    document.getElementById("v2").textContent = tr + "px";
+    document.getElementById("v3").textContent = br + "px";
+    document.getElementById("v4").textContent = bl + "px";
+
+    output.textContent =
+`.my-shape {
+    width: ${elements.width.value}px;
+    height: ${elements.height.value}px;
+    background: ${elements.color.value};
+    border-radius: ${radius};
+}`;
+
+    message.textContent = "";
+}
+
+function setRadius(a, b, c, d) {
+    elements.tl.value = a;
+    elements.tr.value = b;
+    elements.br.value = c;
+    elements.bl.value = d;
+    update();
+}
+
+preset.addEventListener("change", () => {
+    const value = preset.value;
+
+    if (value === "custom") return;
+
+    if (value === "50%") {
+        setRadius(50, 50, 50, 50);
+    } else if (value === "0") {
+        setRadius(0, 0, 0, 0);
+    } else if (value === "20px 50px") {
+        setRadius(20, 50, 20, 50);
+    } else {
+        const number = parseInt(value);
+        setRadius(number, number, number, number);
+    }
+});
+
+ids.forEach(id => {
+    elements[id].addEventListener("input", () => {
+        preset.value = "custom";
+        update();
+    });
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+    setRadius(20, 20, 20, 20);
+
+    elements.color.value = "#2563eb";
+    elements.width.value = 200;
+    elements.height.value = 200;
+
+    preset.value = "custom";
+    update();
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText(output.textContent);
+        message.textContent = "Đã sao chép CSS thành công!";
+    } catch (error) {
+        message.textContent = "Không thể sao chép. Hãy copy CSS thủ công.";
+    }
+});
+
+document.getElementById("download").addEventListener("click", () => {
+    const blob = new Blob([output.textContent], {
+        type: "text/css"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "border-radius.css";
+    a.click();
+
+    URL.revokeObjectURL(url);
+});
+
+update();
+</script>
+
+</body>
+</html>
